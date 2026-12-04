@@ -9,18 +9,29 @@ SSH and SFTP in one window: two file panes and a terminal side by side, for peop
   <img alt="Kite: local files and a server side by side, terminal below" src="docs/screenshot-en-light.png">
 </picture>
 
-> **Status:** Windows only for now; Linux comes next.
+> **Status:** Windows and Linux (x64).
 
 ## Install
 
-Download from [Releases](https://github.com/ufee/Kite/releases):
+Download from [Releases](https://github.com/ufee/Kite/releases). `SHA256SUMS.txt` in each release lists the checksums of its files.
+
+### Windows
 
 - `Kite-v…-setup.exe` installs for the current user, no administrator rights needed.
 - `Kite-v…-portable.zip` runs from any folder. Settings, servers and the session stay in `Kite\data` next to `Kite.exe`; remove that folder and the copy uses the usual per-user folders, like an installed one.
 
 Both use the WebView2 runtime that ships with Windows 10 and 11. Passwords and key passphrases are kept in Windows Credential Manager, host keys in `~/.ssh/known_hosts`, shared with OpenSSH, in both cases.
 
-Until the builds are code-signed, SmartScreen may warn about an unknown publisher: choose **More info**, then **Run anyway**. `SHA256SUMS.txt` in each release lists the checksums of its files.
+Until the builds are code-signed, SmartScreen may warn about an unknown publisher: choose **More info**, then **Run anyway**.
+
+### Linux
+
+- `Kite-v…-amd64.deb` for Debian, Ubuntu and their relatives: `sudo apt install ./Kite-v…-amd64.deb`.
+- `Kite-v…-amd64.AppImage` for any other distribution: `chmod +x`, then run it.
+
+Passwords are kept by the Secret Service (GNOME Keyring, KWallet); without one, a password is not saved: Kite uses it once to add your SSH key to the server. The local terminal runs `$SHELL` unless the settings name another shell.
+
+Kite finds the OpenSSH agent through `SSH_AUTH_SOCK`, like `ssh` does. If **Settings → Connections** says the agent is not running, start one (the `ssh-agent` user service of your distribution, or the SSH agent of GNOME Keyring), make sure the desktop session exports `SSH_AUTH_SOCK`, then restart Kite. Without the agent, key files still work: pick the file in the server card, since **Auto** only tries `~/.ssh/id_ed25519`. A copy between servers then goes through Kite instead of directly.
 
 ## Documentation
 
@@ -30,7 +41,7 @@ Until the builds are code-signed, SmartScreen may warn about an unknown publishe
 
 - [Tauri 2](https://tauri.app) shell, Rust core (`src-tauri/`)
 - Vue 3 + TypeScript + Vite interface (`ui/`), [xterm.js](https://xtermjs.org) terminal
-- Windows first; other platforms later
+- Windows (WebView2) and Linux (WebKitGTK)
 
 ## Development
 

@@ -6,7 +6,7 @@
 
 - Node.js 22.12+
 - Stable Rust and the [Tauri prerequisites](https://tauri.app/start/prerequisites/) (for the desktop app only)
-- Windows 10 or 11 with WebView2
+- Windows 10 or 11 with WebView2, or Linux with WebKitGTK 4.1: on Debian and Ubuntu `libwebkit2gtk-4.1-dev libxdo-dev librsvg2-dev build-essential`, on Arch `webkit2gtk-4.1 base-devel`
 
 ## Commands
 
@@ -15,8 +15,11 @@ npm install
 npm run ui      # interface only, browser at http://localhost:5174, mock backend
 npm run dev     # desktop app with hot reload of the UI
 npm run check   # UI type check
-npm run build   # release build
+npm run build   # release build; on Windows also the NSIS installer
+npx tauri build --bundles deb appimage   # Linux packages
 ```
+
+`npm run dev` and the builds first run `scripts/third-party.mjs`; a bare `cargo` in `src-tauri/` needs it once, since the bundle resources include `THIRD_PARTY_LICENSES.txt`.
 
 Core checks, from `src-tauri/`:
 
@@ -38,7 +41,7 @@ cargo test --locked
 Every push to `main` and every pull request runs:
 
 1. Secret scan.
-2. UI build, third-party license generation (`scripts/third-party.mjs`), Clippy and tests on Windows.
+2. UI build, third-party license generation (`scripts/third-party.mjs`), Clippy and tests on Windows and on Linux.
 
 ## Release
 
@@ -48,5 +51,6 @@ Every push to `main` and every pull request runs:
 4. GitHub Actions builds from a clean state (no caches) and opens a draft release with:
    - `Kite-v<version>-setup.exe`: per-user NSIS installer;
    - `Kite-v<version>-portable.zip`: `Kite.exe` with `data\.kite-portable` (`scripts/package.ps1`);
-   - `SHA256SUMS.txt`.
+   - `Kite-v<version>-amd64.AppImage` and `Kite-v<version>-amd64.deb` (`scripts/package.sh`);
+   - `SHA256SUMS.txt` for all of them.
 5. Check the draft and publish it.
