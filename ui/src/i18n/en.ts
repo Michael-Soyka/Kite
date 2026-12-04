@@ -137,7 +137,7 @@ export const EN: Record<string, string> = {
   'Одновременно': 'At once', 'Если имя занято': 'If the name is taken',
   'Спрашивать': 'Ask', 'Заменять': 'Replace', 'Оставлять оба': 'Keep both', 'Пропускать': 'Skip',
   'Не менять дату файлов при копировании': 'Keep file dates when copying', 'Редактор': 'Editor', 'Программа': 'App', 'Системный': 'System default',
-  'Загружать правки на сервер при сохранении': 'Upload edits to the server on save', 'Локальная оболочка': 'Local shell', 'Командная строка': 'Command Prompt',
+  'Загружать правки на сервер при сохранении': 'Upload edits to the server on save', 'Локальная оболочка': 'Local shell', 'Оболочка': 'Shell', 'Полный путь, например /usr/bin/zsh; пусто — $SHELL': 'Full path, like /usr/bin/zsh; empty means $SHELL', 'Командная строка': 'Command Prompt',
   'Копировать выделенное': 'Copy on select', 'Горячие клавиши': 'Keyboard shortcuts', 'Готово': 'Done',
   'Сохранять историю терминала': 'Save terminal history',
   'Последние 1000 строк каждой вкладки, только на этом ПК': 'The last 1000 lines of each tab, on this PC only',

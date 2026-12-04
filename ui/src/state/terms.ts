@@ -55,7 +55,16 @@ let localUsed = false;
 export const usedLocal = () => localUsed || terms.some(t => isLocal(t.src));
 export const curTerm = computed(() => terms.find(t => t.id === ui.term) || null);
 export const termTitle = (t: Term) => (isLocal(t.src) ? shellName() : `${t.user}@${label(t.src)}`);
-export const shellName = () => (settings.shell === 'cmd' ? 'cmd' : settings.shell === 'powershell' ? 'Windows PowerShell' : 'PowerShell');
+/** On Linux an empty or non-path setting is `$SHELL`, which only the core knows. */
+export const shellPath = computed({
+  get: () => (settings.shell.startsWith('/') ? settings.shell : ''),
+  set: (value: string) => { settings.shell = value.trim(); },
+});
+export function shellName() {
+  const name = !LOCAL_WIN ? shellPath.value.split('/').pop() || tr('Оболочка')
+    : settings.shell === 'cmd' ? 'cmd' : settings.shell === 'powershell' ? 'Windows PowerShell' : 'PowerShell';
+  return name;
+}
 
 /** Keys the app handles even when the terminal has focus: xterm must not send them to the shell. */
 export function appKey(e: KeyboardEvent): boolean {
