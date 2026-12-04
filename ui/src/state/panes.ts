@@ -1,6 +1,7 @@
 /* The two file panes: navigation, selection, file operations, drag and drop, viewer, editing. */
 import { computed, markRaw, nextTick, reactive } from 'vue';
 import { backend, isBackendError, type BackendError, type Entry, type Src } from '../backend';
+import type { Endpoint } from '../backend/types';
 import { tr } from '../i18n';
 import { collator, copyText, fmtSize, objs } from '../util/format';
 import { baseName, childOf, homeOf, isDrives, isLocal, rootOf, upOf, within } from '../util/paths';
@@ -609,19 +610,34 @@ export function dragStart(i: number, e: Entry, ev: DragEvent) {
   ev.dataTransfer!.setData('text/plain', p.sel.map(n => childOf(p.src, p.path, n)).join('\n'));
 }
 export function dragEnd() { ui.dnd = null; panes.forEach(p => { p.dropping = false; p.dropRow = null; }); }
-export function dragOver(i: number, ev: DragEvent) {
+/** Where a drop on `el` goes in pane i: into a folder row, or into the pane's folder (row null); null where it is refused. */
+function dropAt(i: number, el: Element): { row: string | null } | null {
   const p = panes[i];
-  if (p.state !== 'ok') return;
-  const rowEl = (ev.target as HTMLElement).closest<HTMLElement>('.row');
-  const name = rowEl?.dataset.name, e = name ? rowByName(i, name) : undefined;
+  const name = el.closest<HTMLElement>('.row')?.dataset.name, e = name ? rowByName(i, name) : undefined;
   const own = !!ui.dnd && ui.dnd.from === i;
   // ".." up to the list of drives is no folder to drop into, nor is the list itself.
   const up = upOf(p.src, p.path);
-  const intoDir = name === '..' ? (up ? '..' : null) : e && e.dir && !(own && ui.dnd!.names.includes(name!)) ? name! : null;
-  if ((own || inDrives(i)) && !intoDir) { p.dropping = false; p.dropRow = null; ev.dataTransfer!.dropEffect = 'none'; return; }
+  const intoDir = name === '..' ? (up ? '..' : null) : name && e?.dir && !(own && ui.dnd?.names.includes(name)) ? name : null;
+  const at = (own || inDrives(i)) && !intoDir ? null : { row: intoDir };
+  return at;
+}
+function dropPath(i: number, row: string | null): string {
+  const p = panes[i];
+  const path = row === '..' ? upOf(p.src, p.path) ?? p.path : row ? childOf(p.src, p.path, row) : p.path;
+  return path;
+}
+/** A drop from a file manager is a copy, with the usual name-clash questions. */
+async function dropGroups(groups: { from: Endpoint; entries: Entry[] }[], to: Endpoint) {
+  for (const g of groups) await transfer(g.from, g.entries, to, false);
+}
+export function dragOver(i: number, ev: DragEvent) {
+  const p = panes[i];
+  if (p.state !== 'ok') return;
+  const at = ev.target instanceof Element ? dropAt(i, ev.target) : null;
+  if (!at) { p.dropping = false; p.dropRow = null; if (ev.dataTransfer) ev.dataTransfer.dropEffect = 'none'; return; }
   ev.preventDefault();
-  ev.dataTransfer!.dropEffect = own || ev.shiftKey ? 'move' : 'copy';
-  p.dropRow = intoDir; p.dropping = !intoDir;
+  if (ev.dataTransfer) ev.dataTransfer.dropEffect = ui.dnd?.from === i || ev.shiftKey ? 'move' : 'copy';
+  p.dropRow = at.row; p.dropping = !at.row;
 }
 export function dragLeave(i: number, ev: DragEvent) {
   if (!(ev.currentTarget as HTMLElement).contains(ev.relatedTarget as Node)) { panes[i].dropping = false; panes[i].dropRow = null; }
@@ -629,8 +645,7 @@ export function dragLeave(i: number, ev: DragEvent) {
 export function drop(i: number, ev: DragEvent) {
   const p = panes[i];
   if (!p.dropping && !p.dropRow) return; // dragOver refused this place
-  const target = p.dropRow === '..' ? upOf(p.src, p.path)! : p.dropRow ? childOf(p.src, p.path, p.dropRow) : p.path;
-  const to = { src: p.src, user: p.user, path: target };
+  const to = { src: p.src, user: p.user, path: dropPath(i, p.dropRow) };
   p.dropping = false; p.dropRow = null;
   if (ui.dnd) {
     const f = panes[ui.dnd.from], names = new Set(ui.dnd.names);
@@ -638,12 +653,18 @@ export function drop(i: number, ev: DragEvent) {
     ui.dnd = null;
     return;
   }
-  // A drop from Explorer is a copy, with the usual name-clash questions.
-  const files = [...(ev.dataTransfer?.files || [])];
-  if (!files.length) return;
-  backend.dropFiles(files).then(async groups => {
-    for (const g of groups) await transfer(g.from, g.entries, to, false);
-  }, errToast);
+  if (!ev.dataTransfer) return;
+  backend.dropFiles(ev.dataTransfer).then(groups => dropGroups(groups, to), errToast);
+}
+/** Files the page never got as a drop (WebKitGTK): the pane under the point takes them as dragOver would. */
+function filesDropped(groups: { from: Endpoint; entries: Entry[] }[], x: number, y: number) {
+  panes.forEach(p => { p.dropping = false; p.dropRow = null; });
+  const el = document.elementFromPoint(x, y), paneEl = el?.closest<HTMLElement>('[data-pane]');
+  if (!el || !paneEl) return;
+  const i = Number(paneEl.dataset.pane), p = panes[i];
+  const at = p.state === 'ok' ? dropAt(i, el) : null;
+  if (!at) return;
+  dropGroups(groups, { src: p.src, user: p.user, path: dropPath(i, at.row) }).catch(errToast);
 }
 export function dropHint(i: number) {
   const p = panes[i], to = p.dropRow === '..' ? tr('родительскую папку') : p.dropRow || tr('эту папку');
@@ -656,6 +677,7 @@ export function initPanes() {
   backend.onEditChanged(editChanged);
   backend.onEditConflict(editConflict);
   backend.onEditFailed((_src, _user, _path, err) => errToast(err));
+  backend.onFilesDropped(filesDropped);
   backend.onSshStatus((server, user, state) => {
     // The core gave up reconnecting a working session: the pane shows the error with "Retry".
     if (state === 'bad') {

@@ -82,8 +82,10 @@ pub fn run() {
             };
             app.manage(edit::Edits::new(app.handle().clone(), ssh, q, log, copies));
             // The window is built here, not from the config: a portable copy keeps the WebView data too.
-            let conf = app.config().app.windows.iter().find(|w| w.label == "main").cloned().ok_or("no main window in the config")?;
-            let mut builder = tauri::WebviewWindowBuilder::from_config(app, &conf)?;
+            let mut conf = app.config().app.windows.iter().find(|w| w.label == "main").cloned().ok_or("no main window in the config")?;
+            // WebKitGTK keeps the paths of dropped files from the page: only Tauri's handler sees them.
+            conf.drag_drop_enabled = cfg!(not(windows));
+            let mut builder = tauri::WebviewWindowBuilder::from_config(app, &conf)?.on_navigation(webview::own_url);
             if let Some(dir) = &portable {
                 builder = builder.data_directory(dir.join("webview"));
             }
@@ -130,6 +132,7 @@ pub fn run() {
             ipc::fs::fs_chmod,
             ipc::fs::fs_read_text,
             ipc::fs::fs_drives,
+            ipc::fs::fs_dropped,
             ipc::term::pty_open,
             ipc::term::pty_write,
             ipc::term::pty_resize,

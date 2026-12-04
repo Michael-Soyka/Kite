@@ -193,7 +193,7 @@ export const EN: Record<string, string> = {
   'У сервера {c} нет адреса': 'Server {c} has no address', 'У сервера {c} порт не от 1 до 65535': 'Server {c} has a port outside 1 to 65535',
   'У сервера {c} неверный или повторный пользователь {u}': 'Server {c} has an invalid or repeated user {u}', 'У сервера {c} ключ {k}: нужно только имя файла из ~/.ssh': 'Server {c} key {k}: only a file name from ~/.ssh is allowed',
   'Сервер {c} в файле дважды': 'Server {c} appears twice in the file',
-  'Перетаскивание из файлового менеджера пока только в Windows': 'Dropping from a file manager works on Windows only for now', 'Файлы не прочитались': 'Could not read the files',
+  'Файлы не прочитались': 'Could not read the files',
   'Ничего не выбрано': 'Nothing selected', 'Это исходная папка': 'This is the source folder',
   'Нельзя поместить папку в саму себя': "Can't put a folder inside itself", 'Другая панель не подключена': 'The other pane is not connected',
   'Нет прав на запись в {p} для {u}': 'No write access to {p} for {u}', 'В имени не может быть / и \\': 'Name cannot contain / or \\',

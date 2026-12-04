@@ -241,3 +241,10 @@ pub async fn fs_read_text(ssh: SshState<'_>, log: LogState<'_>, src: Src, path: 
 pub async fn fs_drives() -> Result<Vec<String>> {
     blocking(|| Ok(local::drives())).await
 }
+
+/// Paths dropped from a file manager, where the WebView hands the page `text/uri-list`.
+#[tauri::command]
+pub async fn fs_dropped(paths: Vec<String>) -> Result<Vec<local::DropGroup>> {
+    let paths: Vec<_> = paths.into_iter().map(std::path::PathBuf::from).collect();
+    blocking(move || Ok(local::dropped(&paths))).await
+}

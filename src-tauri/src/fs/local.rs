@@ -1,7 +1,11 @@
 //! "This PC": the local file system. Blocking calls; the IPC layer runs them on the blocking pool.
 //! Windows paths are `C:\folder` with any drive the system has; Linux paths start at `/`.
 
-use std::{fs, path::Path, time::UNIX_EPOCH};
+use std::{
+    fs,
+    path::{Path, PathBuf},
+    time::UNIX_EPOCH,
+};
 
 use super::{Entry, MAX_TEXT, TextFile, io_error};
 use crate::error::{Error, Result};
@@ -62,12 +66,30 @@ fn entry(name: String, path: &Path, own: &fs::Metadata) -> Entry {
 }
 
 /// One path as its parent folder lists it: the folder and the row. None for a missing path or a drive root.
-#[cfg_attr(not(windows), allow(dead_code, reason = "only the Explorer drop uses it"))]
 pub fn stat(path: &Path) -> Option<(String, Entry)> {
     let own = fs::symlink_metadata(path).ok()?;
     let parent = path.parent()?.to_str()?.to_owned();
     let name = path.file_name()?.to_str()?.to_owned();
     Some((parent, entry(name, path, &own)))
+}
+
+/// Files dropped from a file manager, from one folder.
+#[derive(serde::Serialize, Clone)]
+pub struct DropGroup {
+    pub path: String,
+    pub entries: Vec<Entry>,
+}
+
+/// Dropped paths as rows of the folders they came from; missing paths are skipped.
+pub fn dropped(paths: &[PathBuf]) -> Vec<DropGroup> {
+    let mut groups: Vec<DropGroup> = Vec::new();
+    for (path, e) in paths.iter().filter_map(|p| stat(p)) {
+        match groups.iter_mut().find(|g| g.path == path) {
+            Some(g) => g.entries.push(e),
+            None => groups.push(DropGroup { path, entries: vec![e] }),
+        }
+    }
+    groups
 }
 
 /// A typed path as this platform writes it, `.` and `..` folded. Not checked against the disk.
