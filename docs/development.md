@@ -6,7 +6,7 @@
 
 - Node.js 22.12+
 - Stable Rust and the [Tauri prerequisites](https://tauri.app/start/prerequisites/) (for the desktop app only)
-- Windows 10 or 11 with WebView2, or Linux with WebKitGTK 4.1: on Debian and Ubuntu `libwebkit2gtk-4.1-dev libxdo-dev librsvg2-dev build-essential`, on Arch `webkit2gtk-4.1 base-devel`
+- Windows 10 or 11 with WebView2, or Linux with WebKitGTK 4.1: on Debian and Ubuntu `libwebkit2gtk-4.1-dev libxdo-dev librsvg2-dev build-essential`, on Arch `webkit2gtk-4.1 base-devel`; or macOS 11+ on Apple Silicon with the Xcode Command Line Tools
 
 ## Commands
 
@@ -17,6 +17,7 @@ npm run dev     # desktop app with hot reload of the UI
 npm run check   # UI type check
 npm run build   # release build; on Windows also the NSIS installer
 npx tauri build --bundles appimage   # Linux AppImage; scripts/package.sh adds the tar.gz
+npx tauri build --bundles app        # macOS Kite.app, signed ad hoc; scripts/package-macos.sh packs the dmg
 ```
 
 `npm run dev` and the builds first run `scripts/third-party.mjs`; a bare `cargo` in `src-tauri/` needs it once, since the bundle resources include `THIRD_PARTY_LICENSES.txt`.
@@ -41,7 +42,7 @@ cargo test --locked
 Every push to `main` and every pull request runs:
 
 1. Secret scan.
-2. UI build, third-party license generation (`scripts/third-party.mjs`), Clippy and tests on Windows and on Linux.
+2. UI build, third-party license generation (`scripts/third-party.mjs`), Clippy and tests on Windows, Linux and macOS.
 
 ## Release
 
@@ -52,6 +53,7 @@ Every push to `main` and every pull request runs:
    - `Kite-v<version>-setup.exe`: per-user NSIS installer;
    - `Kite-v<version>-portable.zip`: `Kite.exe` with `data\.kite-portable` (`scripts/package.ps1`);
    - `Kite-v<version>-amd64.AppImage` and `Kite-v<version>-amd64.tar.gz`: `Kite/kite`, without the portable marker (`scripts/package.sh`);
+   - `Kite-v<version>-macos-arm64.dmg` and `Kite-v<version>-macos-arm64.app.tar.gz` (for the updater): `Kite.app` signed ad hoc, not notarized (`scripts/package-macos.sh`; the dmg is made with `hdiutil`, since Tauri's dmg bundler drives Finder through AppleScript and times out on CI);
    - `SHA256SUMS.txt` for all of them;
-   - `latest.json`: the version, the notes and the updater signatures of the installer and the AppImage (`scripts/updater.mjs`, with the `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` secrets).
+   - `latest.json`: the version, the notes and the updater signatures of the installer, the AppImage and the macOS `.app.tar.gz` (`scripts/updater.mjs`, with the `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` secrets).
 5. Check the draft and publish it. Installed copies see the new version only once it is published: they read `latest.json` of the latest release.

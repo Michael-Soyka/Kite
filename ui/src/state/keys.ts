@@ -7,7 +7,9 @@ import {
 } from './panes';
 import { focusSearch, setView, toggleSide, toggleTerm } from './layout';
 import { closePalette, openKeys, openPalette, openSettings, pal } from './palette';
+import { modKey } from '../util/kbd';
 
+/** Written with Ctrl and Alt: `kbd()` turns them into ⌘ and ⌥ on macOS where they are shown. */
 export const HOTKEYS: Record<string, string> = {
   'Серверы, папки, команды': 'Ctrl K', 'Поиск серверов': 'Ctrl P', 'Свернуть панель серверов': 'Ctrl B',
   'Только файлы · оба · только терминал': 'Ctrl 1 / 2 / 3', 'Показать или скрыть терминал': 'Ctrl `',
@@ -18,7 +20,7 @@ export const HOTKEYS: Record<string, string> = {
 };
 
 export function onKey(e: KeyboardEvent) {
-  const k = e.key, ctrl = e.ctrlKey || e.metaKey, target = e.target as Element | null;
+  const k = e.key, ctrl = modKey(e), target = e.target as Element | null;
   const inField = !!target?.closest?.('input, textarea, select');
   if (ctrl && e.code === 'KeyK') { e.preventDefault(); if (pal.open) closePalette(); else openPalette(); return; }
   if (ctrl && e.code === 'KeyP') { e.preventDefault(); closePalette(); focusSearch(); return; }
