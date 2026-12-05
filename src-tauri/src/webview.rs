@@ -61,7 +61,6 @@ fn own_page(uri: &str) -> bool {
     tauri::Url::parse(uri).is_ok_and(|url| own_url(&url))
 }
 
-
 #[cfg(not(windows))]
 pub fn harden(_window: &WebviewWindow) {}
 

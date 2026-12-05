@@ -618,13 +618,11 @@ function dropAt(i: number, el: Element): { row: string | null } | null {
   // ".." up to the list of drives is no folder to drop into, nor is the list itself.
   const up = upOf(p.src, p.path);
   const intoDir = name === '..' ? (up ? '..' : null) : name && e?.dir && !(own && ui.dnd?.names.includes(name)) ? name : null;
-  const at = (own || inDrives(i)) && !intoDir ? null : { row: intoDir };
-  return at;
+  return (own || inDrives(i)) && !intoDir ? null : { row: intoDir };
 }
 function dropPath(i: number, row: string | null): string {
   const p = panes[i];
-  const path = row === '..' ? upOf(p.src, p.path) ?? p.path : row ? childOf(p.src, p.path, row) : p.path;
-  return path;
+  return row === '..' ? upOf(p.src, p.path) ?? p.path : row ? childOf(p.src, p.path, row) : p.path;
 }
 /** A drop from a file manager is a copy, with the usual name-clash questions. */
 async function dropGroups(groups: { from: Endpoint; entries: Entry[] }[], to: Endpoint) {

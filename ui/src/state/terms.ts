@@ -61,9 +61,8 @@ export const shellPath = computed({
   set: (value: string) => { settings.shell = value.trim(); },
 });
 export function shellName() {
-  const name = !LOCAL_WIN ? shellPath.value.split('/').pop() || tr('Оболочка')
+  return !LOCAL_WIN ? shellPath.value.split('/').pop() || tr('Оболочка')
     : settings.shell === 'cmd' ? 'cmd' : settings.shell === 'powershell' ? 'Windows PowerShell' : 'PowerShell';
-  return name;
 }
 
 /** Keys the app handles even when the terminal has focus: xterm must not send them to the shell. */
