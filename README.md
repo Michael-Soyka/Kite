@@ -1,27 +1,39 @@
-# Kite
+<p align="center">
+  <img src="brand/kite.svg" width="104" height="104" alt="Kite logo">
+</p>
 
-**English** · [Русский](README.ru.md)
+<h1 align="center">Kite</h1>
 
-SSH and SFTP in one window: two file panes and a terminal side by side, for people who keep a lot of servers.
+<p align="center">
+  SSH and SFTP in one window: two file panes and a terminal side by side, for people who keep a lot of servers.
+</p>
+
+<p align="center">
+  <a href="https://github.com/ufee/Kite/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/ufee/Kite?style=flat-square&label=release&color=D4422B"></a>
+  <img alt="Windows and Linux, x64" src="https://img.shields.io/badge/Windows%20%7C%20Linux-x64-30343F?style=flat-square">
+  <img alt="Windows installer of about 3.8 MB" src="https://img.shields.io/badge/setup-3.8%20MB-30343F?style=flat-square">
+  <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-30343F?style=flat-square"></a>
+</p>
+
+<p align="center"><b>English</b> · <a href="README.ru.md">Русский</a></p>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshot-en-dark.png">
   <img alt="Kite: local files and a server side by side, terminal below" src="docs/screenshot-en-light.png">
 </picture>
 
-> **Status:** Windows and Linux (x64).
-
 ## Strengths
 
 - **Everything in one window.** Two file panes and terminal tabs side by side; one SSH connection per server and user carries both. **Terminal here** opens a shell in the pane's folder.
-- **Fast.** SFTP reads and writes are pipelined: up to 128 requests of 64 KiB in flight per connection, several files at once, 1–5 queue items in parallel. Transfers run on connections of their own, so a big copy does not slow down browsing or typing.
+- **Fast: asynchronous SFTP pipelining.** Kite does not wait for each reply before the next request: up to 128 requests of 64 KiB are in flight per connection, so on a distant server the round trip holds the speed back far less. Folder listings and the viewer read the same way.
+- **Copying does not block work.** Several files at once, 1–5 queue items in parallel, all on connections of their own, so a big copy does not slow down browsing or typing.
 - **Direct server-to-server copy.** `rsync` runs on the source server with your forwarded agent, only while the copy runs: the data never passes your PC. If it cannot start, Kite offers to copy through itself.
 - **No telemetry.** Kite connects only to the servers you add: no account, no analytics, no update checks.
 - **A queue that survives failures.** Pause, resume, cancel, retry; a lost connection is retried after 1, 3, 10 and 30 s, and unfinished items come back after a restart.
 - **Made for many servers.** Groups, search by name, description and address, several users per server, a **Ctrl K** palette (`user@code` connects as that user), import from [servers.json](docs/servers-json.md).
 - **Works with your OpenSSH setup.** The same `~/.ssh/known_hosts`, the OpenSSH agent and the keys in `~/.ssh`. **Add my SSH key** uses a password once to install your key and then forgets it.
 - **Careful with secrets.** Passwords live in the OS keychain, passphrases are never stored, neither reaches the log; the interface has no file system access.
-- **Small.** A Rust core in the system WebView, no bundled browser: the v26.12.0 Windows installer is 3.8 MB, the portable archive 5.4 MB.
+- **Small.** A Rust core in the system WebView: v26.12.1 is a 3.8 MB installer on Windows and a 6.1 MB `tar.gz` on Linux.
 
 Not there yet: macOS, jump hosts, port forwarding, two-factor logins, signed builds.
 
