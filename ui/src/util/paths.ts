@@ -1,7 +1,7 @@
 import type { Src } from '../backend/types';
 
 /** Path flavor of "This PC". Windows paths use drive roots and backslashes. */
-export const LOCAL_WIN = !/linux/i.test(navigator.userAgent);
+export const LOCAL_WIN = /windows/i.test(navigator.userAgent);
 
 export const isLocal = (s: Src): s is 'local' => s === 'local';
 const winStyle = (s: Src) => isLocal(s) && LOCAL_WIN;

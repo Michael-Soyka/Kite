@@ -5,6 +5,7 @@
  */
 import { Channel, invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
+import { getCurrentWebview } from '@tauri-apps/api/webview';
 import { tr, trn } from '../i18n';
 import { fmtSize } from '../util/format';
 import { isLocal, LOCAL_WIN } from '../util/paths';
@@ -160,6 +161,17 @@ export class TauriBackend extends MockBackend {
     void listen<{ id: number; groups: { path: string; entries: Entry[] }[] }>('drop://files', e => {
       this.dropWait.get(e.payload.id)?.(e.payload.groups.map(g => ({ from: { src: 'local', user: '', path: g.path }, entries: g.entries })));
     });
+    // WebKitGTK hides the paths from the page and Tauri's handler takes the drop itself; the panes find the target by the point.
+    if (!LOCAL_WIN) {
+      getCurrentWebview().onDragDropEvent(e => {
+        if (e.payload.type !== 'drop' || !e.payload.paths.length) return;
+        const { x, y } = e.payload.position.toLogical(devicePixelRatio);
+        call<{ path: string; entries: Entry[] }[]>('fs_dropped', { paths: e.payload.paths }).then(groups => {
+          const list = groups.map((g): { from: Endpoint; entries: Entry[] } => ({ from: { src: 'local', user: '', path: g.path }, entries: g.entries }));
+          this.emit('filesDropped', list, x, y);
+        }, () => undefined);
+      });
+    }
   }
 
   /** Real servers only: the demo list belongs to the mock. */
@@ -245,11 +257,16 @@ export class TauriBackend extends MockBackend {
   override exportWrite(json: string) { return call<string | null>('export_write', { json }); }
 
   /* ---------- Transfers: the core owns the queue and keeps it on disk ---------- */
-  /** WebView2 gives the core the real paths of the dropped files; the core answers with their rows. */
-  override dropFiles(files: File[]) {
+  /**
+   * WebView2 gives the core the real paths of the dropped files; the core answers with their rows.
+   * WebKitGTK never hands the page such a drop: those files come through `onFilesDropped`.
+   */
+  override dropFiles(data: DataTransfer) {
+    if (!LOCAL_WIN) return Promise.resolve([]);
+    const files = [...data.files];
     const wv = (window as { chrome?: { webview?: { postMessageWithAdditionalObjects?: (msg: string, objs: File[]) => void } } }).chrome?.webview;
     if (!files.length) return Promise.resolve([]);
-    if (!wv?.postMessageWithAdditionalObjects) return Promise.reject(fail('EINVAL', tr('Перетаскивание из файлового менеджера пока только в Windows')));
+    if (!wv?.postMessageWithAdditionalObjects) return Promise.reject(fail('EINVAL', tr('Файлы не прочитались')));
     const id = ++this.drops;
     return new Promise<{ from: Endpoint; entries: Entry[] }[]>((resolve, reject) => {
       const timer = setTimeout(() => { this.dropWait.delete(id); reject(fail('EINVAL', tr('Файлы не прочитались'))); }, 15000);

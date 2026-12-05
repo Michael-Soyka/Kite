@@ -47,12 +47,18 @@ pub fn harden(window: &WebviewWindow) {
     });
 }
 
-/// The app's page: `tauri.localhost` as built, the Vite server in a debug build.
+/// The app's page: `tauri.localhost` (WebView2) or `tauri://localhost` (WebKitGTK) as built, the Vite server in a debug build.
+/// The window never navigates elsewhere: WebKitGTK opens a file dropped where the page refuses it.
+pub fn own_url(url: &tauri::Url) -> bool {
+    // A debug build runs on the Vite server.
+    url.host_str() == Some("tauri.localhost")
+        || (url.scheme() == "tauri" && url.host_str() == Some("localhost"))
+        || (cfg!(debug_assertions) && url.host_str() == Some("localhost"))
+}
+
 #[cfg(windows)]
 fn own_page(uri: &str) -> bool {
-    let Ok(url) = tauri::Url::parse(uri) else { return false };
-    // A debug build runs on the Vite server.
-    matches!(url.host_str(), Some("tauri.localhost")) || (cfg!(debug_assertions) && url.host_str() == Some("localhost"))
+    tauri::Url::parse(uri).is_ok_and(|url| own_url(&url))
 }
 
 #[cfg(not(windows))]
@@ -84,13 +90,7 @@ pub fn explorer_drop(window: &WebviewWindow) {
     #[derive(serde::Serialize, Clone)]
     struct Dropped {
         id: u64,
-        groups: Vec<DropGroup>,
-    }
-
-    #[derive(serde::Serialize, Clone)]
-    struct DropGroup {
-        path: String,
-        entries: Vec<crate::fs::Entry>,
+        groups: Vec<crate::fs::local::DropGroup>,
     }
 
     let app = window.app_handle().clone();
@@ -126,13 +126,7 @@ pub fn explorer_drop(window: &WebviewWindow) {
             let app = app.clone();
             // A network drive may take a while to answer; the UI thread must not wait for it.
             tauri::async_runtime::spawn_blocking(move || {
-                let mut groups: Vec<DropGroup> = Vec::new();
-                for (path, e) in paths.iter().filter_map(|p| crate::fs::local::stat(p)) {
-                    match groups.iter_mut().find(|g| g.path == path) {
-                        Some(g) => g.entries.push(e),
-                        None => groups.push(DropGroup { path, entries: vec![e] }),
-                    }
-                }
+                let groups = crate::fs::local::dropped(&paths);
                 let _ = app.emit("drop://files", Dropped { id: msg.id, groups });
             });
             Ok(())
@@ -142,5 +136,6 @@ pub fn explorer_drop(window: &WebviewWindow) {
     });
 }
 
+/// Elsewhere the UI reads the paths from the drop's `text/uri-list` and calls `fs_dropped`.
 #[cfg(not(windows))]
 pub fn explorer_drop(_window: &WebviewWindow) {}

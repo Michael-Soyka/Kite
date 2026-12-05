@@ -47,7 +47,8 @@ export interface Settings {
   agentFwd: boolean;
   strictHost: boolean;
   termFont: number;
-  shell: 'pwsh' | 'powershell' | 'cmd';
+  /** Windows: pwsh, powershell or cmd. Linux: a path starting with `/`; anything else is `$SHELL`. */
+  shell: string;
   copyOnSelect: boolean;
   saveTermHistory: boolean;
   autosave: boolean;

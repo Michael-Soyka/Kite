@@ -7,6 +7,7 @@ import { tr } from '../i18n';
 import { confirmBox, toast } from '../state/overlay';
 import { active } from '../state/queue';
 import { flush } from '../state/persist';
+import { LOCAL_WIN } from '../util/paths';
 
 export const inTauri = isTauri();
 const win = () => getCurrentWindow();
@@ -50,5 +51,8 @@ export async function initWindow() {
     if (await confirmClose()) await closeNow();
   });
   // The window starts hidden: it appears after the first paint, without a white flash.
-  requestAnimationFrame(() => requestAnimationFrame(() => { win().show(); win().setFocus(); }));
+  // WebKitGTK does not paint a hidden window, so animation frames never come there.
+  const show = () => { win().show(); win().setFocus(); };
+  if (LOCAL_WIN) requestAnimationFrame(() => requestAnimationFrame(show));
+  else show();
 }

@@ -9,18 +9,31 @@ SSH and SFTP in one window: two file panes and a terminal side by side, for peop
   <img alt="Kite: local files and a server side by side, terminal below" src="docs/screenshot-en-light.png">
 </picture>
 
-> **Status:** Windows only for now; Linux comes next.
+> **Status:** Windows and Linux (x64).
 
 ## Install
 
-Download from [Releases](https://github.com/ufee/Kite/releases):
+Download from [Releases](https://github.com/ufee/Kite/releases). `SHA256SUMS.txt` in each release lists the checksums of its files.
+
+### Windows
 
 - `Kite-v…-setup.exe` installs for the current user, no administrator rights needed.
 - `Kite-v…-portable.zip` runs from any folder. Settings, servers and the session stay in `Kite\data` next to `Kite.exe`; remove that folder and the copy uses the usual per-user folders, like an installed one.
 
 Both use the WebView2 runtime that ships with Windows 10 and 11. Passwords and key passphrases are kept in Windows Credential Manager, host keys in `~/.ssh/known_hosts`, shared with OpenSSH, in both cases.
 
-Until the builds are code-signed, SmartScreen may warn about an unknown publisher: choose **More info**, then **Run anyway**. `SHA256SUMS.txt` in each release lists the checksums of its files.
+Until the builds are code-signed, SmartScreen may warn about an unknown publisher: choose **More info**, then **Run anyway**.
+
+### Linux
+
+- `Kite-v…-amd64.AppImage` runs on any distribution and carries WebKitGTK inside: `chmod +x`, then run it.
+- `Kite-v…-amd64.tar.gz` is a `Kite` folder with the `kite` binary; unpack it anywhere, `/opt` included. It needs WebKitGTK 4.1 from the distribution: `libwebkit2gtk-4.1-0` on Debian and Ubuntu, `webkit2gtk-4.1` on Arch, `webkit2gtk4.1` on Fedora.
+
+Both need glibc 2.39 or newer (Ubuntu 24.04, Debian 13, Fedora 40 and later) and keep settings, servers and the session in the usual per-user folders.
+
+Passwords are kept by the Secret Service (GNOME Keyring, KWallet); without one, a password is not saved: Kite uses it once to add your SSH key to the server. The local terminal runs `$SHELL` unless the settings name another shell.
+
+Kite finds the OpenSSH agent through `SSH_AUTH_SOCK`, like `ssh` does. If **Settings → Connections** says the agent is not running, start one (the `ssh-agent` user service of your distribution, or the SSH agent of GNOME Keyring), make sure the desktop session exports `SSH_AUTH_SOCK`, then restart Kite. Without the agent, key files still work: pick the file in the server card, since **Auto** only tries `~/.ssh/id_ed25519`. A copy between servers then goes through Kite instead of directly.
 
 To remove Kite, uninstall it in **Settings → Apps**; a portable copy goes away with its folder.
 
@@ -32,7 +45,7 @@ To remove Kite, uninstall it in **Settings → Apps**; a portable copy goes away
 
 - [Tauri 2](https://tauri.app) shell, Rust core (`src-tauri/`)
 - Vue 3 + TypeScript + Vite interface (`ui/`), [xterm.js](https://xtermjs.org) terminal
-- Windows first; other platforms later
+- Windows (WebView2) and Linux (WebKitGTK)
 
 ## Development
 

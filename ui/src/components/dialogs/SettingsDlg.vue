@@ -7,6 +7,8 @@ import { closeDlg } from '../../state/overlay';
 import { VIEWS } from '../../state/layout';
 import { openKeys } from '../../state/palette';
 import { openImport } from '../../state/importExport';
+import { shellPath } from '../../state/terms';
+import { LOCAL_WIN } from '../../util/paths';
 import Icon from '../Icon.vue';
 
 defineProps<{ d: Record<string, any> }>();
@@ -87,8 +89,10 @@ const VIEW_SHORT = { files: 'Файлы', both: 'Оба', term: 'Термина�
         <h3 class="h3">{{ tr('Терминал') }}</h3>
         <div class="set-grid">
           <span class="muted">{{ tr('Локальная оболочка') }}</span>
-          <div><select v-model="settings.shell" class="fld" style="width:220px"><option value="pwsh">PowerShell 7</option><option value="powershell">Windows PowerShell</option><option value="cmd">{{ tr('Командная строка') }}</option></select></div>
+          <div v-if="LOCAL_WIN"><select v-model="settings.shell" class="fld" style="width:220px"><option value="pwsh">PowerShell 7</option><option value="powershell">Windows PowerShell</option><option value="cmd">{{ tr('Командная строка') }}</option></select></div>
+          <div v-else><input v-model.lazy="shellPath" class="fld" style="width:220px" spellcheck="false" placeholder="$SHELL"></div>
         </div>
+        <div v-if="!LOCAL_WIN" class="faint" style="font-size:12px;margin-top:6px">{{ tr('Полный путь, например /usr/bin/zsh; пусто — $SHELL') }}</div>
         <div style="display:flex;flex-direction:column;gap:10px;margin-top:12px">
           <label class="chk"><input v-model="settings.copyOnSelect" type="checkbox" class="cb">{{ tr('Копировать выделенное') }}</label>
           <label class="chk"><input v-model="settings.saveTermHistory" type="checkbox" class="cb">{{ tr('Сохранять историю терминала') }}</label>

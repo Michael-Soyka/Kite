@@ -6,7 +6,7 @@
 
 - Node.js 22.12+
 - Стабильный Rust и [зависимости Tauri](https://tauri.app/start/prerequisites/) (только для десктопного приложения)
-- Windows 10 или 11 с WebView2
+- Windows 10 или 11 с WebView2 либо Linux с WebKitGTK 4.1: в Debian и Ubuntu `libwebkit2gtk-4.1-dev libxdo-dev librsvg2-dev build-essential`, в Arch `webkit2gtk-4.1 base-devel`
 
 ## Команды
 
@@ -15,8 +15,11 @@ npm install
 npm run ui      # только интерфейс, в браузере на http://localhost:5174, мок-бэкенд
 npm run dev     # десктопное приложение с горячей перезагрузкой интерфейса
 npm run check   # проверка типов интерфейса
-npm run build   # релизная сборка
+npm run build   # релизная сборка; в Windows ещё и установщик NSIS
+npx tauri build --bundles appimage   # AppImage для Linux; scripts/package.sh добавляет tar.gz
 ```
+
+`npm run dev` и сборки сначала запускают `scripts/third-party.mjs`; голому `cargo` в `src-tauri/` он нужен один раз: среди ресурсов сборки есть `THIRD_PARTY_LICENSES.txt`.
 
 Проверки ядра, из `src-tauri/`:
 
@@ -38,7 +41,7 @@ cargo test --locked
 На каждый push в `main` и каждый pull request:
 
 1. Поиск секретов.
-2. Сборка интерфейса, генерация лицензий сторонних пакетов (`scripts/third-party.mjs`), Clippy и тесты на Windows.
+2. Сборка интерфейса, генерация лицензий сторонних пакетов (`scripts/third-party.mjs`), Clippy и тесты на Windows и на Linux.
 
 ## Релиз
 
@@ -48,5 +51,6 @@ cargo test --locked
 4. GitHub Actions собирает с чистого листа (без кэшей) и открывает черновик релиза:
    - `Kite-v<версия>-setup.exe` — установщик NSIS для текущего пользователя;
    - `Kite-v<версия>-portable.zip` — `Kite.exe` с `data\.kite-portable` (`scripts/package.ps1`);
-   - `SHA256SUMS.txt`.
+   - `Kite-v<версия>-amd64.AppImage` и `Kite-v<версия>-amd64.tar.gz` — `Kite/kite` без маркера переносного режима (`scripts/package.sh`);
+   - `SHA256SUMS.txt` на все файлы.
 5. Проверь черновик и опубликуй.

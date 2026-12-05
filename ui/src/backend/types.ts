@@ -237,8 +237,8 @@ export interface Backend {
 
   // Transfers
   transferEnqueue(from: Endpoint, names: Entry[], to: Endpoint, move: boolean, policy: ConflictPolicy): Promise<number>;
-  /** Files dropped from Explorer as rows of the folders they came from. */
-  dropFiles(files: File[]): Promise<{ from: Endpoint; entries: Entry[] }[]>;
+  /** Files dropped from a file manager as rows of the folders they came from. Reads `data` before the first await. */
+  dropFiles(data: DataTransfer): Promise<{ from: Endpoint; entries: Entry[] }[]>;
   transferPause(id: number): void;
   transferResume(id: number): void;
   transferCancel(id: number): void;
@@ -311,6 +311,8 @@ export interface Backend {
   onLogUpdate(cb: (row: LogRow) => void): Unlisten;
   /** Folder contents changed by the core (transfer finished, move removed a source). */
   onFsChanged(cb: (src: Src, path: string) => void): Unlisten;
+  /** Files dropped from a file manager where the page never gets the drop (WebKitGTK): their rows and the point in CSS pixels. */
+  onFilesDropped(cb: (groups: { from: Endpoint; entries: Entry[] }[], x: number, y: number) => void): Unlisten;
 
   // Server list: the core owns the config file, the UI edits a copy and saves it whole
   serversLoad(): Promise<ServerConfig>;

@@ -110,6 +110,7 @@ export class MockBackend implements Backend {
   onLogRow(cb: (row: LogRow) => void) { return this.on('log', cb); }
   onLogUpdate(cb: (row: LogRow) => void) { return this.on('logUpdate', cb); }
   onFsChanged(cb: (src: Src, path: string) => void) { return this.on('fs', cb); }
+  onFilesDropped(cb: (groups: { from: Endpoint; entries: Entry[] }[], x: number, y: number) => void) { return this.on('filesDropped', cb); }
 
   async sshSessions() { return [...this.sessions].map(([k, state]) => { const [server, user] = k.split('|'); return { server, user, state }; }); }
   async transferList() { return this.jobs.map(j => this.view(j)); }
@@ -460,8 +461,8 @@ export class MockBackend implements Backend {
   }
 
   /** A page File has no path: the demo copies made-up files from "Explorer". */
-  async dropFiles(files: File[]): Promise<{ from: Endpoint; entries: Entry[] }[]> {
-    const entries: Entry[] = files.map(f => ({ name: f.name, dir: false, size: f.size || 1, mtime: f.lastModified || Date.now(), perm: '', owner: '', group: '' }));
+  async dropFiles(data: DataTransfer): Promise<{ from: Endpoint; entries: Entry[] }[]> {
+    const entries: Entry[] = [...data.files].map(f => ({ name: f.name, dir: false, size: f.size || 1, mtime: f.lastModified || Date.now(), perm: '', owner: '', group: '' }));
     return entries.length ? [{ from: { src: 'ext', user: '', path: tr('Проводник') }, entries }] : [];
   }
 
