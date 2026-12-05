@@ -16,7 +16,7 @@ npm run ui      # interface only, browser at http://localhost:5174, mock backend
 npm run dev     # desktop app with hot reload of the UI
 npm run check   # UI type check
 npm run build   # release build; on Windows also the NSIS installer
-npx tauri build --bundles deb appimage   # Linux packages
+npx tauri build --bundles appimage   # Linux AppImage; scripts/package.sh adds the tar.gz
 ```
 
 `npm run dev` and the builds first run `scripts/third-party.mjs`; a bare `cargo` in `src-tauri/` needs it once, since the bundle resources include `THIRD_PARTY_LICENSES.txt`.
@@ -51,6 +51,6 @@ Every push to `main` and every pull request runs:
 4. GitHub Actions builds from a clean state (no caches) and opens a draft release with:
    - `Kite-v<version>-setup.exe`: per-user NSIS installer;
    - `Kite-v<version>-portable.zip`: `Kite.exe` with `data\.kite-portable` (`scripts/package.ps1`);
-   - `Kite-v<version>-amd64.AppImage` and `Kite-v<version>-amd64.deb` (`scripts/package.sh`);
+   - `Kite-v<version>-amd64.AppImage` and `Kite-v<version>-amd64.tar.gz`: `Kite/kite`, without the portable marker (`scripts/package.sh`);
    - `SHA256SUMS.txt` for all of them.
 5. Check the draft and publish it.

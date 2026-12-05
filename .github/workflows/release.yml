@@ -105,9 +105,9 @@ jobs:
         with:
           workspaces: src-tauri
 
-      # Third-party licenses, the UI and the core, then the AppImage and the deb.
+      # Third-party licenses, the UI and the core, then the AppImage; the tar.gz is packed from the same binary.
       - name: Build
-        run: npx tauri build --ci --bundles deb appimage
+        run: npx tauri build --ci --bundles appimage
 
       - name: Package
         run: scripts/package.sh

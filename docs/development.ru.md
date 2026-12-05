@@ -16,7 +16,7 @@ npm run ui      # только интерфейс, в браузере на http
 npm run dev     # десктопное приложение с горячей перезагрузкой интерфейса
 npm run check   # проверка типов интерфейса
 npm run build   # релизная сборка; в Windows ещё и установщик NSIS
-npx tauri build --bundles deb appimage   # пакеты для Linux
+npx tauri build --bundles appimage   # AppImage для Linux; scripts/package.sh добавляет tar.gz
 ```
 
 `npm run dev` и сборки сначала запускают `scripts/third-party.mjs`; голому `cargo` в `src-tauri/` он нужен один раз: среди ресурсов сборки есть `THIRD_PARTY_LICENSES.txt`.
@@ -51,6 +51,6 @@ cargo test --locked
 4. GitHub Actions собирает с чистого листа (без кэшей) и открывает черновик релиза:
    - `Kite-v<версия>-setup.exe` — установщик NSIS для текущего пользователя;
    - `Kite-v<версия>-portable.zip` — `Kite.exe` с `data\.kite-portable` (`scripts/package.ps1`);
-   - `Kite-v<версия>-amd64.AppImage` и `Kite-v<версия>-amd64.deb` (`scripts/package.sh`);
+   - `Kite-v<версия>-amd64.AppImage` и `Kite-v<версия>-amd64.tar.gz` — `Kite/kite` без маркера переносного режима (`scripts/package.sh`);
    - `SHA256SUMS.txt` на все файлы.
 5. Проверь черновик и опубликуй.

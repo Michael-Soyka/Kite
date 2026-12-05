@@ -26,8 +26,10 @@ Until the builds are code-signed, SmartScreen may warn about an unknown publishe
 
 ### Linux
 
-- `Kite-v…-amd64.deb` for Debian, Ubuntu and their relatives: `sudo apt install ./Kite-v…-amd64.deb`.
-- `Kite-v…-amd64.AppImage` for any other distribution: `chmod +x`, then run it.
+- `Kite-v…-amd64.AppImage` runs on any distribution and carries WebKitGTK inside: `chmod +x`, then run it.
+- `Kite-v…-amd64.tar.gz` is a `Kite` folder with the `kite` binary; unpack it anywhere, `/opt` included. It needs WebKitGTK 4.1 from the distribution: `libwebkit2gtk-4.1-0` on Debian and Ubuntu, `webkit2gtk-4.1` on Arch, `webkit2gtk4.1` on Fedora.
+
+Both keep settings, servers and the session in the usual per-user folders.
 
 Passwords are kept by the Secret Service (GNOME Keyring, KWallet); without one, a password is not saved: Kite uses it once to add your SSH key to the server. The local terminal runs `$SHELL` unless the settings name another shell.
 
