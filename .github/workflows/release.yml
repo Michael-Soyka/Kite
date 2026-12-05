@@ -112,10 +112,17 @@ jobs:
       - name: Package
         run: scripts/package.sh
 
+      # Two unzipped artifacts: each downloads as the file itself, named after it.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: Kite-v${{ steps.version.outputs.version }}-linux-x64
-          path: release/*
+          path: release/Kite-v${{ steps.version.outputs.version }}-amd64.AppImage
+          archive: false
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: release/Kite-v${{ steps.version.outputs.version }}-amd64.tar.gz
+          archive: false
           if-no-files-found: error
 
   release:
@@ -131,11 +138,11 @@ jobs:
 
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          pattern: Kite-v${{ needs.build.outputs.version }}-*-x64
+          pattern: Kite-v${{ needs.build.outputs.version }}-*
           path: release
           merge-multiple: true
 
-      # Each platform brought its own sums: the release has one file for all of them.
+      # Windows brought its own sums: the release has one file for all platforms.
       - name: Sums
         working-directory: release
         run: |
