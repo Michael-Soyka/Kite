@@ -79,11 +79,6 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      # The tag itself is checked by the Windows job.
-      - name: Version
-        id: version
-        run: echo "version=$(node -p "require('./src-tauri/tauri.conf.json').version")" >> "$GITHUB_OUTPUT"
-
       - name: System packages
         run: |
           sudo apt-get update
@@ -94,6 +89,11 @@ jobs:
           node-version: 24
           cache: ${{ github.ref_type != 'tag' && 'npm' || '' }}
           package-manager-cache: ${{ github.ref_type != 'tag' }}
+
+      # The tag itself is checked by the Windows job.
+      - name: Version
+        id: version
+        run: echo "version=$(node -p "require('./src-tauri/tauri.conf.json').version")" >> "$GITHUB_OUTPUT"
 
       - name: Install
         run: npm ci
