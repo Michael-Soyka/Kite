@@ -1,5 +1,7 @@
-// Signs the installer, the AppImage and the macOS .app.tar.gz of a release for the updater and writes latest.json, which
-// installed copies read from the latest published release (src-tauri/src/update.rs).
+// Signs the installer, the AppImage and the macOS dmg of a release for the updater and writes latest.json, which
+// installed copies read from the latest published release (src-tauri/src/update.rs). macOS only reads the
+// version there and opens the release page; its entry is needed all the same, since a check fails on a
+// platform latest.json does not list.
 // Signed over the very files of the release, as the last step: a file changed after this (say, code
 // signing) would no longer match its signature. The signature also binds the version, so latest.json
 // cannot pair a new version number with an older file.
@@ -24,7 +26,7 @@ const base = `https://github.com/ufee/Kite/releases/download/v${version}`;
 const files = {
   'windows-x86_64': `Kite-v${version}-setup.exe`,
   'linux-x86_64': `Kite-v${version}-amd64.AppImage`,
-  'darwin-aarch64': `Kite-v${version}-macos-arm64.app.tar.gz`,
+  'darwin-aarch64': `Kite-v${version}-macos-arm64.dmg`,
 };
 const platforms = {};
 for (const [key, name] of Object.entries(files)) {

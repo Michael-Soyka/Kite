@@ -34,7 +34,7 @@ The Connections section also shows whether the OpenSSH agent is running and how 
 Five seconds after start Kite reads `latest.json` of the latest GitHub release. If there is a newer version, a notice and a button next to the version in the status bar offer it; **Settings › Updates › Check now** checks by hand.
 
 - The Windows installer and the AppImage update themselves: Kite downloads the new version, checks its signature, installs it and restarts. Before that it asks, and warns if transfers are running or edits are not uploaded yet.
-- The portable copy and the tar.gz only open the release page: download and replace the files yourself.
+- The portable copy, the tar.gz and Kite on macOS only open the release page: download and replace the files yourself (on macOS drag Kite from the new dmg to Applications).
 
 A download without a valid signature from the Kite release key is refused.
 
