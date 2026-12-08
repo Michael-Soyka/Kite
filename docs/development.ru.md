@@ -17,7 +17,7 @@ npm run dev     # десктопное приложение с горячей п
 npm run check   # проверка типов интерфейса
 npm run build   # релизная сборка; в Windows ещё и установщик NSIS
 npx tauri build --bundles appimage   # AppImage для Linux; scripts/package.sh добавляет tar.gz
-npx tauri build --bundles app        # Kite.app для macOS с ad-hoc подписью; scripts/package-macos.sh упаковывает dmg
+npx tauri build --bundles app        # Kite.app для macOS с ad-hoc подписью; scripts/package-macos.sh упаковывает dmg (нужны dmgbuild 2.0.0 и macOS 15+)
 ```
 
 `npm run dev` и сборки сначала запускают `scripts/third-party.mjs`; голому `cargo` в `src-tauri/` он нужен один раз: среди ресурсов сборки есть `THIRD_PARTY_LICENSES.txt`.
@@ -53,6 +53,6 @@ cargo test --locked
    - `Kite-v<версия>-setup.exe` — установщик NSIS для текущего пользователя;
    - `Kite-v<версия>-portable.zip` — `Kite.exe` с `data\.kite-portable` (`scripts/package.ps1`);
    - `Kite-v<версия>-amd64.AppImage` и `Kite-v<версия>-amd64.tar.gz` — `Kite/kite` без маркера переносного режима (`scripts/package.sh`);
-   - `Kite-v<версия>-macos-arm64.dmg` и `Kite-v<версия>-macos-arm64.app.tar.gz` (для автообновления) — `Kite.app` с ad-hoc подписью, без нотаризации (`scripts/package-macos.sh`; dmg делает `hdiutil`: сборщик dmg в Tauri управляет Finder через AppleScript и на CI падает по таймауту);
+   - `Kite-v<версия>-macos-arm64.dmg` — `Kite.app` с ad-hoc подписью, без нотаризации, в окне с фоном `brand/dmg-background.svg` (рядом лежат PNG из него) и стрелкой к «Программам» (`scripts/package-macos.sh` с dmgbuild и `scripts/dmg-settings.py`; сборщик dmg в Tauri управляет Finder через AppleScript и на CI падает по таймауту);
    - `SHA256SUMS.txt` на все файлы.
 5. Проверь черновик и опубликуй.

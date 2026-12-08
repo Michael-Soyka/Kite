@@ -17,7 +17,7 @@ npm run dev     # desktop app with hot reload of the UI
 npm run check   # UI type check
 npm run build   # release build; on Windows also the NSIS installer
 npx tauri build --bundles appimage   # Linux AppImage; scripts/package.sh adds the tar.gz
-npx tauri build --bundles app        # macOS Kite.app, signed ad hoc; scripts/package-macos.sh packs the dmg
+npx tauri build --bundles app        # macOS Kite.app, signed ad hoc; scripts/package-macos.sh packs the dmg (needs dmgbuild 2.0.0 and macOS 15+)
 ```
 
 `npm run dev` and the builds first run `scripts/third-party.mjs`; a bare `cargo` in `src-tauri/` needs it once, since the bundle resources include `THIRD_PARTY_LICENSES.txt`.
@@ -53,7 +53,7 @@ Every push to `main` and every pull request runs:
    - `Kite-v<version>-setup.exe`: per-user NSIS installer;
    - `Kite-v<version>-portable.zip`: `Kite.exe` with `data\.kite-portable` (`scripts/package.ps1`);
    - `Kite-v<version>-amd64.AppImage` and `Kite-v<version>-amd64.tar.gz`: `Kite/kite`, without the portable marker (`scripts/package.sh`);
-   - `Kite-v<version>-macos-arm64.dmg` and `Kite-v<version>-macos-arm64.app.tar.gz` (for the updater): `Kite.app` signed ad hoc, not notarized (`scripts/package-macos.sh`; the dmg is made with `hdiutil`, since Tauri's dmg bundler drives Finder through AppleScript and times out on CI);
+   - `Kite-v<version>-macos-arm64.dmg`: `Kite.app` signed ad hoc, not notarized, in a window with the background `brand/dmg-background.svg` (rendered to the PNGs next to it) and an arrow to Applications (`scripts/package-macos.sh` with dmgbuild and `scripts/dmg-settings.py`; Tauri's dmg bundler drives Finder through AppleScript and times out on CI);
    - `SHA256SUMS.txt` for all of them;
-   - `latest.json`: the version, the notes and the updater signatures of the installer, the AppImage and the macOS `.app.tar.gz` (`scripts/updater.mjs`, with the `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` secrets).
+   - `latest.json`: the version, the notes and the updater signatures of the installer, the AppImage and the macOS dmg; macOS only reads the version and opens the release page (`scripts/updater.mjs`, with the `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` secrets).
 5. Check the draft and publish it. Installed copies see the new version only once it is published: they read `latest.json` of the latest release.

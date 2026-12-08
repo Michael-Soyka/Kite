@@ -2,9 +2,10 @@
 //! project's updater key (the public half is in tauri.conf.json).
 //!
 //! The installed copy updates in place: on Windows the NSIS installer runs passive with `/UPDATE`,
-//! which keeps the shortcuts and the taskbar pin, then starts Kite again; an AppImage, and Kite.app on
-//! macOS (from the `.app.tar.gz` of the release), is replaced and restarted. A portable copy and the tar.gz only learn about the version: the installer would
-//! put a second Kite elsewhere, and a tar.gz may live in a folder the user cannot write to.
+//! which keeps the shortcuts and the taskbar pin, then starts Kite again; an AppImage is replaced and
+//! restarted. A portable copy, the tar.gz and Kite.app on macOS only learn about the version and open the
+//! release page: the installer would put a second Kite elsewhere, a tar.gz may live in a folder the user
+//! cannot write to, and macOS gets the dmg only.
 
 use std::sync::Mutex;
 
@@ -35,12 +36,12 @@ pub struct Progress {
     pub total: Option<u64>,
 }
 
-/// An installed copy: not portable, and on Linux an AppImage.
+/// An installed copy: on Windows not portable, on Linux an AppImage; never on macOS.
 fn installable() -> bool {
     if crate::portable::dir().is_some() {
         return false;
     }
-    cfg!(any(windows, target_os = "macos")) || std::env::var_os("APPIMAGE").is_some()
+    cfg!(windows) || std::env::var_os("APPIMAGE").is_some()
 }
 
 fn updater<R: Runtime>(
