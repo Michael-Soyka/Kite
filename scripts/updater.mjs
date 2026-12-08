@@ -1,14 +1,14 @@
 // Signs the installer, the AppImage and the macOS dmg of a release for the updater and writes latest.json, which
 // installed copies read from the latest published release (src-tauri/src/update.rs). macOS only reads the
-// version there and opens the release page; its entry is needed all the same, since a check fails on a
-// platform latest.json does not list.
+// version there and opens the release page. The dmg is optional: a release without it has no macOS entry,
+// and Macs take that as "no update" (update.rs) rather than point at a version they cannot download.
 // Signed over the very files of the release, as the last step: a file changed after this (say, code
 // signing) would no longer match its signature. The signature also binds the version, so latest.json
 // cannot pair a new version number with an older file.
 // Usage: node scripts/updater.mjs <dir> <notes.md>
 //   TAURI_SIGNING_PRIVATE_KEY and TAURI_SIGNING_PRIVATE_KEY_PASSWORD in the environment.
 import { execFileSync } from 'node:child_process';
-import { readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const [dir, notesFile] = process.argv.slice(2);
@@ -28,9 +28,14 @@ const files = {
   'linux-x86_64': `Kite-v${version}-amd64.AppImage`,
   'darwin-aarch64': `Kite-v${version}-macos-arm64.dmg`,
 };
+const optional = new Set(['darwin-aarch64']);
 const platforms = {};
 for (const [key, name] of Object.entries(files)) {
   const path = join(dir, name);
+  if (optional.has(key) && !existsSync(path)) {
+    console.log(`${name}: not in the release, no ${key} entry`);
+    continue;
+  }
   execFileSync('npx', ['--yes', `@tauri-apps/cli@${cli}`, 'signer', 'sign', '--app-version', version, path], {
     stdio: ['ignore', 'ignore', 'inherit'],
     shell: process.platform === 'win32',

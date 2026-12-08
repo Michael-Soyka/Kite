@@ -61,11 +61,16 @@ pub async fn check<R: Runtime>(
     app: &AppHandle<R>,
     pending: &Pending,
 ) -> Result<Option<Found>, String> {
-    let found = updater(app)
-        .map_err(|e| e.to_string())?
-        .check()
-        .await
-        .map_err(|e| e.to_string())?;
+    let found = match updater(app).map_err(|e| e.to_string())?.check().await {
+        Ok(found) => found,
+        // A release may go out without the macOS build (scripts/updater.mjs): nothing new for a Mac then.
+        Err(tauri_plugin_updater::Error::TargetNotFound(_) | tauri_plugin_updater::Error::TargetsNotFound(_))
+            if cfg!(target_os = "macos") =>
+        {
+            None
+        }
+        Err(e) => return Err(e.to_string()),
+    };
     let out = found.as_ref().map(|u| Found {
         version: u.version.clone(),
         notes: u.body.clone().unwrap_or_default(),

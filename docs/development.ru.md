@@ -53,6 +53,6 @@ cargo test --locked
    - `Kite-v<версия>-setup.exe` — установщик NSIS для текущего пользователя;
    - `Kite-v<версия>-portable.zip` — `Kite.exe` с `data\.kite-portable` (`scripts/package.ps1`);
    - `Kite-v<версия>-amd64.AppImage` и `Kite-v<версия>-amd64.tar.gz` — `Kite/kite` без маркера переносного режима (`scripts/package.sh`);
-   - `Kite-v<версия>-macos-arm64.dmg` — `Kite.app` с ad-hoc подписью, без нотаризации, в окне с фоном `brand/dmg-background.svg` (рядом лежат PNG из него) и стрелкой к «Программам» (`scripts/package-macos.sh` с dmgbuild и `scripts/dmg-settings.py`; сборщик dmg в Tauri управляет Finder через AppleScript и на CI падает по таймауту);
+   - `Kite-v<версия>-macos-arm64.dmg` — `Kite.app` с ad-hoc подписью, без нотаризации, в окне с фоном `brand/dmg-background.svg` (рядом лежат PNG из него) и стрелкой к «Программам» (`scripts/package-macos.sh` с dmgbuild и `scripts/dmg-settings.py`; сборщик dmg в Tauri управляет Finder через AppleScript и на CI падает по таймауту). Необязателен: если сборка macOS упала, релиз выходит без него, с предупреждением в запуске и строкой в заметках, а Mac остаются на своей версии;
    - `SHA256SUMS.txt` на все файлы.
 5. Проверь черновик и опубликуй.

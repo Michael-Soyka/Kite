@@ -4,7 +4,7 @@ import type { Entry } from '../backend';
 import { tr } from '../i18n';
 import { copyText } from '../util/format';
 import { isLocal } from '../util/paths';
-import { kbd } from '../util/kbd';
+import { HIDDEN_KEY, kbd } from '../util/kbd';
 import { ui } from '../state/prefs';
 import { act, menu, toast } from '../state/overlay';
 import { collapseAllGroups, disconnect, recent, srvBy, srvState, toggleGroup } from '../state/servers';
@@ -59,7 +59,7 @@ function copyHost() {
         <span class="mi-check"><Icon v-if="ui.cols[c.k]" n="check" s="s" /></span>{{ tr(c.t) }}
       </button>
       <div class="sep"></div>
-      <button class="mi" @click="ui.hidden = !ui.hidden"><span class="mi-check"><Icon v-if="ui.hidden" n="check" s="s" /></span>{{ tr('Скрытые файлы') }}<span class="mi-note">{{ kbd('Ctrl H') }}</span></button>
+      <button class="mi" @click="ui.hidden = !ui.hidden"><span class="mi-check"><Icon v-if="ui.hidden" n="check" s="s" /></span>{{ tr('Скрытые файлы') }}<span class="mi-note">{{ kbd(HIDDEN_KEY) }}</span></button>
     </template>
 
     <template v-else-if="menu.key === 'row' && pane">

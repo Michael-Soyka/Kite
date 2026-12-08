@@ -12,6 +12,7 @@ on:
       - scripts/package.sh
       - scripts/package-macos.sh
       - scripts/dmg-settings.py
+      - scripts/dmgbuild-requirements.txt
       - brand/dmg-background*
       - scripts/third-party.mjs
       - scripts/updater.mjs
@@ -164,11 +165,12 @@ jobs:
       - name: Build
         run: npx tauri build --ci --bundles app
 
-      # dmgbuild lays out the dmg window (scripts/dmg-settings.py) without Finder; pinned, in a venv of its own.
+      # dmgbuild lays out the dmg window (scripts/dmg-settings.py) without Finder; in a venv of its own,
+      # wheels only and pinned by hash with its dependencies: the dmg it makes gets the updater signature.
       - name: dmgbuild
         run: |
           python3 -m venv "$RUNNER_TEMP/dmgbuild"
-          "$RUNNER_TEMP/dmgbuild/bin/pip" install --disable-pip-version-check dmgbuild==2.0.0
+          "$RUNNER_TEMP/dmgbuild/bin/pip" install --disable-pip-version-check --require-hashes --only-binary :all: -r scripts/dmgbuild-requirements.txt
           echo "$RUNNER_TEMP/dmgbuild/bin" >> "$GITHUB_PATH"
 
       - name: Package
@@ -184,7 +186,8 @@ jobs:
   release:
     name: Draft release
     # A pushed tag only: a manual run on a tag builds the artifact and stops there.
-    if: github.event_name == 'push' && github.ref_type == 'tag'
+    # Windows and Linux are required; a failed macOS build leaves the release without the dmg (see Draft).
+    if: ${{ !cancelled() && github.event_name == 'push' && github.ref_type == 'tag' && needs.build.result == 'success' && needs.linux.result == 'success' }}
     needs: [build, linux, macos]
     runs-on: ubuntu-latest
     permissions:
@@ -227,7 +230,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.build.outputs.version }}
+          MACOS: ${{ needs.macos.result }}
         run: |
+          # Without the dmg, Macs see no update in latest.json and stay on their version (src-tauri/src/update.rs).
+          if [ "$MACOS" != success ]; then
+            echo "::warning::macOS build: $MACOS; the release goes out without the dmg"
+            printf '\nNo macOS build in this release: Macs stay on the previous version.\n' >> notes.md
+          fi
           # SignPath Foundation asks for a link to the policy on every download page.
           printf '\n---\n[Code signing policy](https://github.com/ufee/Kite#code-signing-policy)\n' >> notes.md
           gh release create "$GITHUB_REF_NAME" release/* --draft --verify-tag --title "Kite v${VERSION%.0}" --notes-file notes.md
