@@ -22,7 +22,7 @@ Open with **Ctrl ,** or the gear in the title bar.
 | View | App: built-in, system default, Notepad++, VS Code. A server file opens as a read-only copy | Built-in |
 | Editor | App: system default, Notepad++, VS Code | System default |
 | | Upload edits to the server on save | On |
-| Terminal | Local shell. Windows: PowerShell 7, Windows PowerShell, Command Prompt. Linux: path to a shell | Windows: PowerShell 7. Linux: `$SHELL` |
+| Terminal | Local shell. Windows: PowerShell 7, Windows PowerShell, Command Prompt. Linux and macOS: path to a shell | Windows: PowerShell 7. Linux and macOS: `$SHELL` |
 | | Copy on select | On |
 | | Save terminal history | Off |
 | Updates | Check for updates on start. Only a request to GitHub, nothing about you | On |
@@ -44,7 +44,7 @@ A download without a valid signature from the Kite release key is refused.
 |---|---|
 | Servers, settings, session, transfer queue, terminal history | `%APPDATA%\io.github.ufee.kite\` |
 | Temporary copies of files being edited, WebView cache | `%LOCALAPPDATA%\io.github.ufee.kite\` |
-| Passwords | Windows Credential Manager or the Linux Secret Service, one entry per server (its default user) |
+| Passwords | Windows Credential Manager, the Linux Secret Service or the macOS Keychain, one entry per server (its default user) |
 | Host keys | `~/.ssh/known_hosts`, shared with OpenSSH |
 | Keys | `~/.ssh` and the OpenSSH agent; Kite only reads them |
 

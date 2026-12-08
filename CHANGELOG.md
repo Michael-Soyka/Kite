@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+macOS.
+
+- Kite runs on macOS 11+ on Apple Silicon: `Kite-v…-macos-arm64.dmg`, signed ad hoc, not notarized yet. It updates itself in place like the installer.
+- Native traffic lights over the title bar, without the logo and the name; a rounded-square icon in the Dock. ⌘Q asks before closing when transfers or edits are unfinished.
+- Shortcuts use ⌘ and ⌥ and show them; Ctrl stays with the terminal and text fields (Ctrl C interrupts, ⌘C copies).
+- Passwords in the macOS Keychain; the system text editor is the default one of macOS (`open -t`), VS Code is found in `/Applications` too.
+- Folders on This PC ignore case as APFS does: a case-only rename works, and copying `Readme.md` onto `README.md` asks first.
+
 ## v26.12.3
 
 Faster uploads on Windows.
